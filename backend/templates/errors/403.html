@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}403{% endblock %}
+{% block content %}
+<div class="glass p-4 p-md-5">
+  <h3 class="fw-bold mb-2">403 • Yetki yok</h3>
+  <p class="muted">Bu sayfaya erişim iznin yok.</p>
+  <a class="btn btn-primary" href="{{ url_for('schedule.view_schedule') }}">Programa dön</a>
+</div>
+{% endblock %}

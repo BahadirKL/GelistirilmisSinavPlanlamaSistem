@@ -1,0 +1,32 @@
+:root{
+  --bg1:#0b1220; --bg2:#111b2e; --glass: rgba(255,255,255,.08);
+  --border: rgba(255,255,255,.12);
+}
+body{
+  min-height:100vh;
+  background: radial-gradient(1200px 600px at 10% 10%, #1a2a4a, transparent),
+              radial-gradient(900px 500px at 90% 20%, #0f3a4a, transparent),
+              linear-gradient(140deg, var(--bg1), var(--bg2));
+  color:#e9eef8;
+}
+.glass{
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  border-radius: 18px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+.muted{ color: rgba(233,238,248,.75); }
+.btn-soft{
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.18);
+  color:#e9eef8;
+}
+.btn-soft:hover{ background: rgba(255,255,255,.16); }
+.form-control, .form-select{
+  background: rgba(0,0,0,.25);
+  border: 1px solid rgba(255,255,255,.15);
+  color:#e9eef8;
+}
+.form-control::placeholder{ color: rgba(233,238,248,.6); }
+.table{ color:#e9eef8; }

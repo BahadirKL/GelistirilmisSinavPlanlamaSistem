@@ -1,0 +1,10 @@
+﻿Terminal'i aÃ§Ä±yoruz,
+SÄ±rasÄ±yla;
+pip install -r requirements.txt
+$env:DATABASE_URL="mysql+pymysql://root:1234@localhost:3306/lab3proje"
+MySQL'de veritabanini once olusturun.
+python -m backend.seed
+python run.py
+
+yazÄ±yoruz.
+

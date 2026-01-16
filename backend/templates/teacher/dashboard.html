@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Hoca{% endblock %}
+{% block content %}
+<div class="glass p-4 p-md-5">
+  <h3 class="fw-bold mb-2">Hoca Paneli</h3>
+  <p class="muted">Sadece kendi derslerinin sınavlarını görüntülersin.</p>
+
+  <h6 class="fw-semibold mt-4">Sınavlarım</h6>
+  <ul class="mb-0">
+    {% for e in exams %}
+      {% set room_names = e.exam_rooms | map(attribute='room.name') | list %}
+      <li>{{ e.course.name }} — {{ e.day }} {{ e.start_time }} — {{ e.duration }} dk — {{ room_names | join(', ') if room_names else '-' }}</li>
+    {% else %}
+      <li class="muted">Henüz sınav yok.</li>
+    {% endfor %}
+  </ul>
+
+  <div class="mt-4">
+    <a class="btn btn-primary" href="{{ url_for('schedule.view_schedule') }}">📅 Program</a>
+  </div>
+</div>
+{% endblock %}

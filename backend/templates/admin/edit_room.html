@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Derslik Duzenle{% endblock %}
+{% block content %}
+<div class="glass p-4 p-md-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold mb-1">Derslik Duzenle</h3>
+      <div class="muted">Derslik bilgilerini guncelle.</div>
+    </div>
+    <a class="btn btn-soft" href="{{ url_for('admin.dashboard') }}">Geri</a>
+  </div>
+
+  <form method="post">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label muted">Derslik adi</label>
+        <input class="form-control" name="name" value="{{ room.name }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Blok</label>
+        <input class="form-control" name="block" value="{{ room.block or '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Derslik tipi</label>
+        <select class="form-select" name="room_type">
+          <option value="">(Bos)</option>
+          {% for t in room_types %}
+            <option value="{{ t }}" {% if room.room_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Kapasite</label>
+        <input class="form-control" name="capacity" type="number" min="0" value="{{ room.capacity }}">
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="is_suitable" id="is_suitable" {% if room.is_suitable %}checked{% endif %}>
+          <label class="form-check-label" for="is_suitable">Sinav icin uygun</label>
+        </div>
+      </div>
+      <div class="col-12">
+        <label class="form-label muted">Yakin derslikler (virgul ile)</label>
+        <input class="form-control" name="near_info" value="{{ room.near_info or '' }}">
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button class="btn btn-success">Kaydet</button>
+      <a class="btn btn-soft" href="{{ url_for('admin.dashboard') }}">Iptal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

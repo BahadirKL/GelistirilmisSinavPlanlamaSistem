@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-3">
+  <div>
+    <h3 class="fw-bold mb-1">Admin Paneli</h3>
+    <div class="muted">Departmanlar, kullanıcılar, derslikler ve planlama.</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-soft" href="{{ url_for('planning.planning_home') }}">🧠 Planlama</a>
+    <a class="btn btn-primary" href="{{ url_for('schedule.view_schedule') }}">📅 Program</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="glass p-4">
+      <h5 class="fw-semibold mb-3">Bölüm Ekle</h5>
+      <form method="post" action="{{ url_for('admin.add_department') }}">
+        <input class="form-control mb-2" name="faculty" placeholder="Fakülte (örn: Mühendislik Fakültesi)" required>
+        <input class="form-control mb-2" name="name" placeholder="Bölüm (örn: Yazılım Mühendisliği)" required>
+        <button class="btn btn-success w-100">Kaydet</button>
+      </form>
+      <hr class="border-light opacity-25">
+      <div class="muted small mb-2">Mevcut Bölümler</div>
+      <ul class="mb-0">
+        {% for d in departments %}
+          <li>{{ d.faculty }} / {{ d.name }}</li>
+        {% else %}
+          <li class="muted">Henüz yok</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="glass p-4">
+      <h5 class="fw-semibold mb-3">Kullanıcı Ekle</h5>
+      <form method="post" action="{{ url_for('admin.add_user') }}">
+        <input class="form-control mb-2" name="full_name" placeholder="Ad Soyad" required>
+        <input class="form-control mb-2" name="email" placeholder="email@uni.com" required>
+        <input class="form-control mb-2" name="student_no" placeholder="Ogrenci no (opsiyonel)">
+        <input class="form-control mb-2" name="password" placeholder="Şifre (varsayılan 1234)" value="1234">
+        <select class="form-select mb-2" name="role">
+          <option value="dept">Bölüm Yetkilisi</option>
+          <option value="teacher">Hoca</option>
+          <option value="student">Öğrenci</option>
+          <option value="admin">Admin</option>
+        </select>
+        <select class="form-select mb-2" name="department_id">
+          <option value="">(Opsiyonel) Bölüm Seç</option>
+          {% for d in departments %}
+            <option value="{{ d.id }}">{{ d.faculty }} / {{ d.name }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-success w-100">Kaydet</button>
+      </form>
+      <hr class="border-light opacity-25">
+      <div class="muted small mb-2">Kullanıcılar</div>
+      <ul class="mb-0">
+        {% for u in users[:10] %}
+          <li>{{ u.full_name }} — {{ u.role }}</li>
+        {% else %}
+          <li class="muted">Henüz yok</li>
+        {% endfor %}
+      </ul>
+      <div class="muted small mt-2">Not: Tam liste DB'de.</div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="glass p-4">
+      <h5 class="fw-semibold mb-3">Derslik Ekle</h5>
+      <form method="post" action="{{ url_for('admin.add_room') }}">
+        <input class="form-control mb-2" name="name" placeholder="Derslik adi (D101)" required>
+        <input class="form-control mb-2" name="block" placeholder="Blok (opsiyonel)">
+        <select class="form-select mb-2" name="room_type">
+          <option value="">(Opsiyonel) Derslik tipi</option>
+          {% for t in room_types %}
+            <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+        <input class="form-control mb-2" name="capacity" type="number" min="0" placeholder="Kapasite" value="50">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" name="is_suitable" id="suitable" checked>
+          <label class="form-check-label" for="suitable">Sınav için uygun</label>
+        </div>
+        <input class="form-control mb-2" name="near_info" placeholder="Yakin derslikler (virgul ile)">
+        <button class="btn btn-success w-100">Kaydet</button>
+      </form>
+      <hr class="border-light opacity-25">
+      <div class="muted small mb-2">Derslikler</div>
+      <ul class="mb-0">
+        {% for r in rooms[:10] %}
+          <li class="mb-2">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <b>{{ r.name }}</b> — {{ r.capacity }} ({{ "Uygun" if r.is_suitable else "Uygun degil" }})
+                <div class="muted small">Blok: {{ r.block or "-" }} — Tip: {{ r.room_type or "-" }}</div>
+                <div class="muted small">Yakin: {{ r.near_info or "-" }}</div>
+              </div>
+              <div class="d-flex gap-1">
+                <a class="btn btn-soft btn-sm" href="{{ url_for('admin.edit_room', room_id=r.id) }}">Duzenle</a>
+                <form method="post" action="{{ url_for('admin.delete_room', room_id=r.id) }}" onsubmit="return confirm('Silinsin mi?')">
+                  <button class="btn btn-danger btn-sm" type="submit">Sil</button>
+                </form>
+              </div>
+            </div>
+          </li>
+        {% else %}
+          <li class="muted">Henüz yok</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="glass p-4 mt-3">
+  <h6 class="fw-semibold mb-2">Not</h6>
+  <div class="muted">
+    Ders girişi, özel durumlar ve öğrenci listeleri için <b>Bölüm Paneli</b> kullanılır.
+    Admin, Bölüm Panelini görmek için: üst menüden Bölüm Yetkilisi hesabıyla giriş yapabilir.
+  </div>
+</div>
+{% endblock %}

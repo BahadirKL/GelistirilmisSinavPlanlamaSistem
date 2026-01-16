@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}401{% endblock %}
+{% block content %}
+<div class="glass p-4 p-md-5">
+  <h3 class="fw-bold mb-2">401 • Giriş gerekli</h3>
+  <p class="muted">Bu sayfayı görmek için giriş yapmalısın.</p>
+  <a class="btn btn-success" href="{{ url_for('auth.login') }}">Giriş</a>
+</div>
+{% endblock %}

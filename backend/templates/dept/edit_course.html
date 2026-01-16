@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Ders Duzenle{% endblock %}
+{% block content %}
+<div class="glass p-4 p-md-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold mb-1">Ders Duzenle</h3>
+      <div class="muted">{{ course.department.faculty }} / {{ course.department.name }}</div>
+    </div>
+    <a class="btn btn-soft" href="{{ url_for('dept.dashboard') }}">Geri</a>
+  </div>
+
+  <form method="post">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label muted">Ders adi</label>
+        <input class="form-control" name="name" value="{{ course.name }}" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label muted">Program / MYO</label>
+        <input class="form-control" name="program" value="{{ course.program or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label muted">Ogretim uyesi</label>
+        <select class="form-select" name="teacher_id">
+          <option value="">(Bos)</option>
+          {% for t in teachers %}
+            <option value="{{ t.id }}" {% if course.teacher_id == t.id %}selected{% endif %}>{{ t.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Ogrenci sayisi</label>
+        <input class="form-control" name="student_count" type="number" min="0" value="{{ course.student_count }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Sinav suresi (dk)</label>
+        <select class="form-select" name="exam_duration">
+          {% for d in [30,60,90,120] %}
+            <option value="{{ d }}" {% if course.exam_duration == d %}selected{% endif %}>{{ d }} dk</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        {% set custom_hours = "" %}
+        {% if course.exam_duration not in [30,60,90,120] and course.exam_duration % 60 == 0 %}
+          {% set custom_hours = course.exam_duration // 60 %}
+        {% endif %}
+        <label class="form-label muted">Ozel sure (saat)</label>
+        <input class="form-control" name="custom_duration_hours" type="number" min="0" placeholder="0" value="{{ custom_hours }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Sinav turu</label>
+        <select class="form-select" name="exam_type">
+          {% for t in ["yazili","uygulama","proje","sozlu"] %}
+            <option value="{{ t }}" {% if course.exam_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Derslik tipi</label>
+        <select class="form-select" name="required_room_type">
+          <option value="">(Bos)</option>
+          {% for t in room_types %}
+            <option value="{{ t }}" {% if course.required_room_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label muted">Ozel derslik</label>
+        <select class="form-select" name="required_room_id">
+          <option value="">(Bos)</option>
+          {% for r in rooms %}
+            <option value="{{ r.id }}" {% if course.required_room_id == r.id %}selected{% endif %}>{{ r.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label muted">Ozel not</label>
+        <input class="form-control" name="special_note" value="{{ course.special_note or '' }}">
+      </div>
+      <div class="col-12">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="has_exam" id="has_exam" {% if course.has_exam %}checked{% endif %}>
+          <label class="form-check-label" for="has_exam">Sinav var</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button class="btn btn-success">Guncelle</button>
+      <a class="btn btn-soft" href="{{ url_for('dept.dashboard') }}">Iptal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

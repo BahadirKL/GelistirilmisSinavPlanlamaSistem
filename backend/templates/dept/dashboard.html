@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Bölüm{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-3">
+  <div>
+    <h3 class="fw-bold mb-1">Bölüm Paneli</h3>
+    <div class="muted">{{ department.faculty }} / {{ department.name }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{{ url_for('schedule.view_schedule') }}">📅 Program</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="glass p-4">
+      <h5 class="fw-semibold mb-3">Ders Ekle</h5>
+      <form method="post" action="{{ url_for('dept.add_course') }}">
+        {% if current_user.role == "admin" and department %}
+          <input type="hidden" name="department_id" value="{{ department.id }}">
+        {% endif %}
+        <input class="form-control mb-2" name="name" placeholder="Ders adi" required>
+        <input class="form-control mb-2" name="program" placeholder="Program / MYO (opsiyonel)">
+
+        <select class="form-select mb-2" name="teacher_id">
+          <option value="">(Opsiyonel) Dersi veren ogretim uyesi</option>
+          {% for t in teachers %}
+            <option value="{{ t.id }}">{{ t.full_name }}</option>
+          {% endfor %}
+        </select>
+
+        <input class="form-control mb-2" name="student_count" type="number" min="0" placeholder="Ogrenci sayisi (liste yoksa)" value="40">
+
+        <textarea class="form-control mb-2" name="student_list" rows="4" placeholder="Ogrenci listesini buraya yapistir (opsiyonel)"></textarea>
+        <div class="muted small mb-2">Liste girilirse otomatik ogrenci listesi olusur ve sayi guncellenir.</div>
+
+        <select class="form-select mb-2" name="exam_duration">
+          <option value="30">30 dk</option>
+          <option value="60" selected>60 dk</option>
+          <option value="90">90 dk</option>
+          <option value="120">120 dk</option>
+        </select>
+        <input class="form-control mb-2" name="custom_duration_hours" type="number" min="0" placeholder="Ozel sure (saat, or: 4)">
+
+        <select class="form-select mb-2" name="exam_type">
+          <option value="yazili" selected>Yazili</option>
+          <option value="uygulama">Uygulama</option>
+          <option value="proje">Proje</option>
+          <option value="sozlu">Sozlu</option>
+        </select>
+
+        <select class="form-select mb-2" name="required_room_type">
+          <option value="">(Opsiyonel) Derslik tipi</option>
+          {% for t in room_types %}
+            <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+        <select class="form-select mb-2" name="required_room_id">
+          <option value="">(Opsiyonel) Ozel derslik sec</option>
+          {% for r in rooms %}
+            <option value="{{ r.id }}">{{ r.name }}</option>
+          {% endfor %}
+        </select>
+        <input class="form-control mb-2" name="special_note" placeholder="Ozel not (opsiyonel)">
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="has_exam" id="has_exam" checked>
+          <label class="form-check-label" for="has_exam">Sinav var</label>
+        </div>
+
+        <button class="btn btn-success w-100">Kaydet</button>
+      </form>
+
+      <hr class="border-light opacity-25">
+      <div class="muted small mb-2">Mevcut Dersler</div>
+      <ul class="mb-0">
+        {% for c in courses %}
+          <li class="mb-2">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <b>{{ c.name }}</b>
+                <div class="muted small">
+                  Program: {{ c.program or "-" }} —
+                  {{ c.student_count }} ogrenci —
+                  {{ c.exam_duration }} dk —
+                  {{ c.exam_type }} —
+                  {{ "Sinav var" if c.has_exam else "Sinav yok" }}
+                </div>
+                <div class="muted small">
+                  Ozel derslik: {{ c.required_room.name if c.required_room else "-" }} —
+                  Tip: {{ c.required_room_type or "-" }}
+                </div>
+                {% if c.special_note %}
+                  <div class="muted small">Not: {{ c.special_note }}</div>
+                {% endif %}
+              </div>
+              <div class="d-flex gap-1">
+                <a class="btn btn-soft btn-sm" href="{{ url_for('dept.edit_course', course_id=c.id) }}">Duzenle</a>
+                <form method="post" action="{{ url_for('dept.delete_course', course_id=c.id) }}" onsubmit="return confirm('Silinsin mi?')">
+                  <button class="btn btn-danger btn-sm" type="submit">Sil</button>
+                </form>
+              </div>
+            </div>
+          </li>
+        {% else %}
+          <li class="muted">Henüz yok</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="glass p-4 mt-3">
+      <h5 class="fw-semibold mb-3">Ogrenci Listesi Iceri Aktar</h5>
+      <form method="post" action="{{ url_for('dept.import_students') }}">
+        <select class="form-select mb-2" name="course_id" required>
+          <option value="">Ders sec</option>
+          {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+        <textarea class="form-control mb-2" name="student_list" rows="6" placeholder="Listeyi buraya yapistir"></textarea>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" name="replace" id="replace_students" checked>
+          <label class="form-check-label" for="replace_students">Mevcut listeyi degistir</label>
+        </div>
+        <button class="btn btn-primary w-100">Listeyi Iceri Aktar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="glass p-4">
+      <h5 class="fw-semibold mb-3">Hoca Müsaitlik (Özel Durum)</h5>
+      <form method="post" action="{{ url_for('dept.set_teacher_availability') }}">
+        <select class="form-select mb-2" name="teacher_id" required>
+          <option value="">Öğretim üyesi seç</option>
+          {% for t in teachers %}
+            <option value="{{ t.id }}">{{ t.full_name }}</option>
+          {% endfor %}
+        </select>
+
+        <div class="muted small mb-2">Seçilen günler dışında sınav yazılmaz. Hiç gün seçmezsen “serbest” sayılır.</div>
+
+        {% set days = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma"] %}
+        <div class="row g-2">
+          {% for d in days %}
+          <div class="col-6">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="days" value="{{ d }}" id="d{{ loop.index }}">
+              <label class="form-check-label" for="d{{ loop.index }}">{{ d }}</label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <button class="btn btn-primary w-100 mt-3">Müsaitliği Kaydet</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

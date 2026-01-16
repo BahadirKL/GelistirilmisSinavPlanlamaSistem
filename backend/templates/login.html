@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Giriş{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="glass p-4 p-md-5">
+      <h3 class="fw-bold mb-2">Sisteme Giriş</h3>
+      <p class="muted mb-4">Email + şifre ile giriş yap.</p>
+      <form method="post" novalidate>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" name="email" placeholder="admin@uni.com" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Şifre</label>
+          <input class="form-control" type="password" name="password" placeholder="1234" required>
+        </div>
+        <button class="btn btn-success w-100 py-2">Giriş</button>
+      </form>
+      <div class="mt-4 muted">
+        Demo: <code class="text-light">admin@uni.com / 1234</code> •
+        <code class="text-light">dept@uni.com / 1234</code>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

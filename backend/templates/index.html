@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Ana Sayfa{% endblock %}
+{% block content %}
+<div class="glass p-4 p-md-5">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-7">
+      <h1 class="display-6 fw-bold mb-2">Sınav Planlama Sistemi</h1>
+      <p class="muted mb-4">
+        Fakülte/Bölüm bazında ders ve derslik bilgilerini gir, özel durumları tanımla ve otomatik planlamayı çalıştır.
+      </p>
+      <div class="d-flex gap-2">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}">Giriş Yap</a>
+        <a class="btn btn-soft btn-lg" href="{{ url_for('schedule.view_schedule') }}">Programı Gör</a>
+      </div>
+
+      <hr class="border-light opacity-25 my-4">
+      <div class="muted">
+        <b>Demo hesaplar</b><br>
+        Admin: <code class="text-light">admin@uni.com / 1234</code><br>
+        Bölüm Yetkilisi: <code class="text-light">dept@uni.com / 1234</code><br>
+        Hoca: <code class="text-light">selim.yildiz@uni.com / 1234</code><br>
+        Öğrenci: <code class="text-light">seed sonrası oluşan ogr...@uni.com / 1234</code>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="glass p-4">
+        <h5 class="fw-semibold mb-2">Sistem Özeti</h5>
+        <ul class="muted mb-0">
+          <li>Ders yönetimi: ekle/sil/guncelle (dept & admin)</li>
+          <li>Derslik yönetimi: kapasite, uygunluk, yakinlik</li>
+          <li>Ozel durumlar: hoca musaitligi, sinav yok, ozel sure/tur</li>
+          <li>Otomatik planlama: kapasite birlestirme + ogrenci cakisma kontrolu</li>
+          <li>Program: Fakulte/Bolum/Program filtreleme + PDF/Excel</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
